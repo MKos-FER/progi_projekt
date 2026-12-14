@@ -60,7 +60,7 @@ Frontend aplikacija poslužuje se kao statički sadržaj iz direktorija `/var/ww
 
 Za lokalno pokretanje aplikacije potrebno je instalirati:
 
-* **Java JDK 23** – za pokretanje backend aplikacije.
+* **Java JDK 25 (LTS)** – za pokretanje backend aplikacije.
 * **Bun** – za instalaciju ovisnosti i pokretanje frontend aplikacije.
 * **PostgreSQL** – za pohranu podataka.
 * **Git** – za preuzimanje projektnog repozitorija.
@@ -93,10 +93,10 @@ Za OAuth2 prijavu potrebno je konfigurirati odgovarajuće pristupne podatke pru�
 
 Nakon konfiguracije pokrenuti backend aplikaciju na portu `8080`
  
-U slučaju da java 23 nije default treba pokrenuti naredbu:
+U slučaju da Java 25 nije zadana treba pokrenuti naredbu:
 
 ```
-JAVA_HOME=/lib/jvm/java-23-openjdk make run  # Putanju je potrebno promijeniti ako je instalacija jave 23 na drugom 
+JAVA_HOME=/lib/jvm/java-25-openjdk make run  # Putanju je potrebno promijeniti ako je instalacija Jave 25 na drugom 
 ```
 
 mjestu

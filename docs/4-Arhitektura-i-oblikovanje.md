@@ -127,6 +127,7 @@ Prijava je moguća samo u stanju `open`, a odjava u stanjima `open` i `full`; or
 | ADR-01 | 23. 10. 2026., dopuna 11. 11. 2026. | Prijava samo preko Googlea (OIDC) | Vlastita prijava e-poštom i lozinkom | Nema pohrane lozinki; ovisnost o Googleu i jedan račun po korisniku. | Prihvaćeno |
 | ADR-02 | 14.–18. 11. 2026. | Poslužiteljska sesija, CSRF i identitet iz `oauth_accounts` | JWT u web-klijentu; `userId` iz zahtjeva klijenta | Token nije dostupan JavaScriptu i odjava je trenutna; aplikacija čuva stanje sesije. | Prihvaćeno (implementirano); ugovor u PR #75 |
 | ADR-03 | 29. 10. 2026. | Stanje događaja računa pogled `events_with_status` | Pohranjeni stupac `status` | Stanje se ne može razići s podacima; izračun pri svakom upitu. | Prihvaćeno |
+| ADR-04 | 12. 12. 2026. | Java 25 (LTS) za izgradnju i izvođenje poslužiteljskog dijela | Ostanak na Javi 23; prelazak na Javu 21 (LTS) | Java 23 više nema podršku i zahvaćena je ranjivošću CVE-2026-114938 (#104). Java 25 je LTS i sadrži zakrpu; sva razvojna računala i poslužitelj moraju imati JDK 25. | Prihvaćeno |
 
 ### ADR-01: Prijava samo preko Googlea (OIDC)
 
@@ -157,6 +158,16 @@ Prijava je moguća samo u stanju `open`, a odjava u stanjima `open` i `full`; or
 | Razmatrane alternative | **Stupac `status` koji održava poslužiteljski dio:** jednostavno čitanje, ali svaka prijava, odjava, izmjena kapaciteta i protok vremena moraju ga ažurirati. **Izračun u pogledu baze.** |
 | Odluka i obrazloženje | Pohranjuje se samo `cancelled_at`, a pogled `events_with_status` računa stanje iz `scheduled_at`, `expected_duration_min`, `max_participants` i broja redaka u `event_members`. Odluka je donesena na sastanku 29. 10. 2026. (`docs/meeting-notes/baza-dogadaji-2026-10-29.md`). Kompromis: izračun s `now()` i `COUNT` pri svakom upitu i bez indeksa za filtriranje po stanju, što je prihvatljivo za opseg projekta. |
 | Status | Prihvaćeno; implementirano (V2, `EventService.statusOf`, `EventRepository`). |
+
+### ADR-04: Java 25 (LTS)
+
+| Polje | Zapis odluke |
+| --- | --- |
+| Kontekst i cilj | Poslužiteljski dio izgrađen je za Javu 23 (`java.version` u `pom.xml`), a produkcija je koristila Temurin JDK 23.0.2. Java 23 nije LTS izdanje i više ne dobiva sigurnosne zakrpe, a u issueu #104 (12. 12. 2026.) prijavljena je ranjivost CVE-2026-114938 („Java4Shell”, izvršavanje koda kroz posebno pripremljen `Base64` ulaz) koja zahvaća tu verziju. Produkcijski poslužitelj zato je privremeno prebačen na Temurin JDK 25.0.5.1. |
+| Kriteriji odluke | Verzija mora dobivati sigurnosne zakrpe do kraja projekta i nakon njega, mora je podržavati Spring Boot 4.1, a ista verzija mora se koristiti u razvoju, ispitivanju i produkciji. |
+| Razmatrane alternative | **Ostanak na Javi 23:** bez izmjena, ali bez zakrpa. **Java 21 (LTS):** dugo podržana, ali zahtijeva provjeru koda pisanog za noviju razinu jezika. **Java 25 (LTS):** najnovije LTS izdanje, već instalirano na poslužitelju. |
+| Odluka i obrazloženje | Java 25 (LTS) svugdje: `java.version` u `pom.xml`, upute za lokalno pokretanje u `README.md`, primjer `JAVA_HOME` u `deploy/README.md` i systemd servisu te Java za generiranje PlantUML dijagrama. Kompromis: svaki član tima mora instalirati JDK 25. |
+| Status | Prihvaćeno; izgradnja i testovi provjereni s Temurin JDK 25.0.5. |
 
 ## 4.6 Zajednička pravila oblikovanja (engl. Cross-cutting concerns)
 

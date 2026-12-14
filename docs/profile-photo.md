@@ -39,7 +39,7 @@ Bez uspješne prijave/identiteta kontrola je onemogućena uz poruku; odsutnost f
 
 ## Provjera
 
-Iz `backend/LetsDoSports`, uz projektni JDK 23:
+Iz `backend/LetsDoSports`, uz projektni JDK 25:
 
 ```powershell
 .\mvnw.cmd '-Dtest=PhotoStorageTest,ProfilePhotoServiceTest,ProfilePhotoControllerTest' test
