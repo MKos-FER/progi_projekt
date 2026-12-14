@@ -150,7 +150,7 @@ server: { proxy: { '/api': 'http://localhost:8080', '/oauth2': 'http://localhost
 1. Kos u Google Cloud Consoleu drži consent screen u statusu **Testing**, s e-poštama svih članova kao test korisnicima. Web OAuth klijent ima redirect URI-je `http://localhost:8080/oauth2/login/code/google` i `https://letsdosports.eu/oauth2/login/code/google`.
 2. `backend/LetsDoSports/.env` nastaje iz `.env.example`. `GOOGLE_CLIENT_ID` i `GOOGLE_CLIENT_SECRET` dijele se privatno, nikad u gitu ni u issueima. ✓
 3. Baza se pokreće iz `db/` (`docker compose up -d` ili `make db`), a backend s `make run` i `make test`, koji čitaju `db/.env`. ✓
-4. Backend traži Javu 23 ili noviju (`java.version` u `pom.xml`).
+4. Backend traži Javu 25 (LTS) (`java.version` u `pom.xml`, vidi ADR-04 u [poglavlju 4](../4-Arhitektura-i-oblikovanje.md)).
 
 ## 9. Što radi tko
 

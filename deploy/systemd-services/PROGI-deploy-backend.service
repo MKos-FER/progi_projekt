@@ -14,7 +14,7 @@ Group=mateo
 # Application directory
 WorkingDirectory=/opt/PROGI_projekt/backend/LetsDoSports
 
-# Java 23 environment - adjust to your actual JDK location
+# Java 25 (LTS) environment - JAVA_HOME is set in the EnvironmentFile
 EnvironmentFile=/opt/PROGI_deployment/.env
 Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
 

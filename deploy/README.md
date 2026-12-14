@@ -57,7 +57,7 @@ GITHUB_WEBHOOK_SECRET={nasumicno generiran niz slova i brojeva}
 XDG_RUNTIME_DIR=/run/user/1000
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
-JAVA_HOME=/opt/jvm/jdk-23.0.2+7
+JAVA_HOME=/opt/jvm/jdk-25.0.5.1  # Temurin 25 (LTS); putanju uskladiti s instaliranim JDK-om
 ```
 
 Isti github webhook secret koji se generira potrebo ne postaviti na stranici.
