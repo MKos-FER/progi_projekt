@@ -18,7 +18,7 @@ public class EventController {
     private final EventService service;
     public EventController(EventService service) { this.service = service; }
 
-    @GetMapping   // Public
+    @GetMapping
     public List<EventResponse> getAll(
             @RequestParam(required = false) Short[] sportIds,
             @RequestParam(required = false) Short[] cityIds,
@@ -28,13 +28,13 @@ public class EventController {
         return service.search(sportIds, cityIds, from, to, status);
     }
 
-    @GetMapping("/{id}")   // Public
+    @GetMapping("/{id}")
     public ResponseEntity<EventResponse> getOne(@PathVariable Long id) {
         return service.findDetailById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping   // Authenticated
+    @PostMapping
     public ResponseEntity<EventResponse> create(@
                                                             CurrentUserId Long userId,
                                                 @Valid @RequestBody CreateEventRequest req) {
@@ -44,14 +44,14 @@ public class EventController {
         return ResponseEntity.created(location).body(service.findDetailById(e.getId()).orElseThrow());
     }
 
-    @PatchMapping("/{eventId}")   // Organizer
+    @PatchMapping("/{eventId}")
     public EventResponse update(@PathVariable Long eventId, @CurrentUserId Long userId,
                                 @Valid @RequestBody UpdateEventRequest req) {
         service.update(eventId, req, userId);
         return service.findDetailById(eventId).orElseThrow();
     }
 
-    @PostMapping("/{eventId}/cancel")   // Organizer
+    @PostMapping("/{eventId}/cancel")
     public EventResponse cancel(@PathVariable Long eventId, @CurrentUserId Long userId) {
         service.cancel(eventId, userId);
         return service.findDetailById(eventId).orElseThrow();

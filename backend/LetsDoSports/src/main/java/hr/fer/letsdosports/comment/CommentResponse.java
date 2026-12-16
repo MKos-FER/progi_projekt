@@ -1,5 +1,5 @@
 package hr.fer.letsdosports.comment;
-import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 public record CommentResponse(
     Long commentId,
@@ -9,7 +9,7 @@ public record CommentResponse(
     Long replySenderId,
     String replyContent,
     String content,
-    LocalDate sentAt,
-    LocalDate editedAt,
-    LocalDate deletedAt
+    OffsetDateTime sentAt,
+    OffsetDateTime editedAt,
+    OffsetDateTime deletedAt
 ) {}

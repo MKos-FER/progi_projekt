@@ -1,4 +1,5 @@
 package hr.fer.letsdosports.comment;
+import hr.fer.letsdosports.user.User;
 import org.springframework.cglib.core.Local;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -6,8 +7,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CommentRepository {
@@ -28,9 +30,9 @@ public class CommentRepository {
                 rs.getObject("reply_sender_id", Long.class),
                 rs.getString("reply_content"),
                 rs.getString("content"),
-                rs.getObject("sent_at", LocalDate.class),
-                rs.getObject("edited_at", LocalDate.class),
-                rs.getObject("deleted_at", LocalDate.class)
+                rs.getObject("sent_at", OffsetDateTime.class),
+                rs.getObject("edited_at", OffsetDateTime.class),
+                rs.getObject("deleted_at", OffsetDateTime.class)
         );
     }
 
@@ -40,7 +42,7 @@ public class CommentRepository {
             c.sender_id,
             c.reply_to_id,
             r.sender_id as reply_sender_id,
-            r.content as reply_content,
+            CASE WHEN r.deleted_at IS NULL THEN r.content END AS reply_content,
             c.content,
             c.sent_at,
             c.edited_at,
@@ -61,46 +63,70 @@ public class CommentRepository {
             .list();
     }
 
-    public void createComment(Comment c){
-        jdbc.sql("""
+    public Long createComment(Comment c){
+        return jdbc.sql("""
                 INSERT INTO messages (event_id, sender_id, reply_to_id, content, sent_at, edited_at, deleted_at)
                 VALUES (:eventId, :senderId, :replyToId, :content, :sentAt, :editedAt, :deletedAt)
+                RETURNING id
                 """)
-                .param("event_id", c.getEventId())
-                .param("sender_id", c.getSenderId())
-                .param("reply_to_id", c.getReplyToId())
+                .param("eventId", c.getEventId())
+                .param("senderId", c.getSenderId())
+                .param("replyToId", c.getReplyToId())
                 .param("content", c.getContent())
-                .param("sent_at", c.getSentAt())
-                .param("edited_at", c.getEditedAt())
-                .param("deleted_at", c.getDeletedAt());
+                .param("sentAt", c.getSentAt())
+                .param("editedAt", c.getEditedAt())
+                .param("deletedAt", c.getDeletedAt())
+                .query(Long.class)
+                .single();
     }
 
-    public void updateComment(Long commentId, String newContent, LocalDate editedTime){
+    public void updateComment(Comment c){
         jdbc.sql("""
                 UPDATE messages
                 SET content = :newContent,
-                    edited_at = "editedTime
+                    edited_at = :editedAt,
+                    deleted_at = :deletedAt
                 WHERE id = :commentId
+                AND event_id = :eventId
                 """)
-                .param("newContent", newContent)
-                .param("editedTime", editedTime)
-                .param("commentId", commentId);
+                .param("newContent", c.getContent())
+                .param("editedAt", c.getEditedAt())
+                .param("deletedAt", c.getDeletedAt())
+                .param("commentId", c.getId())
+                .param("eventId", c.getEventId()).update();
     }
 
 
-    public int deleteComment(Long eventId, Long commentId) {
-    return jdbc.sql("""
-            UPDATE messages
-            SET deleted_at = CURRENT_TIMESTAMP
-            WHERE id = :commentId
-            AND event_id = :eventId
-            AND deleted_at IS NULL
-            """)
-            .param("eventId", eventId)
-            .param("commentId", commentId)
-            .update();
+    public void deleteComment(Long eventId, Long commentId) {
+        jdbc.sql("""
+                        UPDATE messages
+                        SET deleted_at = CURRENT_TIMESTAMP
+                        WHERE id = :commentId
+                        AND event_id = :eventId
+                        AND deleted_at IS NULL
+                        """)
+                .param("eventId", eventId)
+                .param("commentId", commentId)
+                .update();
     }
 
+    public Optional<Comment> getById(Long commentId){
+        return jdbc.sql("""
+                SELECT *
+                FROM messages m
+                WHERE m.id = :id
+                """)
+                .param("id", commentId)
+                .query(Comment.class)
+                .optional();
+    }
+
+    public Optional<CommentResponse> getResponseById(Long commentId){
+        return jdbc.sql(RESPONSE_SELECT+"AND c.id = :commentId")
+                .param("commentId", commentId)
+                .query(this::mapRow)
+                .optional();
+    }
 
 
 
