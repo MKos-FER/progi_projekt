@@ -133,6 +133,15 @@ public class CommentService{
     }
 
     public List<CommentResponse> getComments(Long eventId){
+        boolean eventIdOk=exists(
+                "SELECT EXISTS(SELECT 1 FROM events WHERE id = ?)",
+                eventId
+        );
+        if(!eventIdOk){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Događanje " + eventId + " ne postoji"
+            );
+        }
         return comments.getEventComments(eventId);
     }
 
